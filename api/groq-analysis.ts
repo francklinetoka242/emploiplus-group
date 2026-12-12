@@ -1,7 +1,7 @@
 import "dotenv/config";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
-import { LEGACY_GROQ_MODEL_ALIAS, resolveGroqModel } from "./lib/groqModel.js";
+import { LEGACY_GROQ_MODEL_ALIAS, resolveGroqModel } from "../src/lib/groqModel.js";
 import { buildGroqAnalysisPrompt } from "../src/services/groqAnalysisPrompt.js";
 import { parseYears } from "../src/services/matchScoreUtils.js";
 
