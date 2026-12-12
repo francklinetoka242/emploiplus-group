@@ -40,6 +40,86 @@
   color: #334155 !important;
 }
 
+.dark .admin-account-shell main div[class*="bg-white"],
+.dark .admin-account-shell main section[class*="bg-white"],
+.dark .admin-account-shell main div[class*="bg-card"],
+.dark .admin-account-shell main section[class*="bg-card"] {
+  background-color: var(--card) !important;
+}
+
+.dark .admin-account-shell main svg:not([class*="text-red"]):not([class*="text-destructive"]) {
+  color: var(--muted-foreground) !important;
+}
+
+.dark .admin-account-shell main [class*="text-slate-900"],
+.dark .admin-account-shell main [class*="text-slate-800"],
+.dark .admin-account-shell main [class*="text-slate-700"] {
+  color: var(--foreground) !important;
+}
+
+.dark .admin-account-shell main [class*="text-slate-600"],
+.dark .admin-account-shell main [class*="text-slate-500"],
+.dark .admin-account-shell main [class*="text-slate-400"] {
+  color: var(--muted-foreground) !important;
+}
+
+.dark .admin-account-shell main [class*="border-slate-200"],
+.dark .admin-account-shell main [class*="border-slate-300"] {
+  border-color: var(--border) !important;
+}
+
+.admin-account-shell
+  main
+  .admin-dashboard
+  div.dashboard-surface[class*="bg-card"][class*="rounded-"] {
+  background-color: var(--card) !important;
+  border-radius: 1rem !important;
+}
+
+.admin-account-shell main .admin-dashboard [class*="rounded-sm"] {
+  border-radius: 0.125rem !important;
+}
+
+.admin-account-shell main .admin-dashboard [class*="rounded-md"] {
+  border-radius: 0.375rem !important;
+}
+
+.admin-account-shell main .admin-dashboard [class*="rounded-lg"] {
+  border-radius: 0.5rem !important;
+}
+
+.admin-account-shell main .admin-dashboard [class*="rounded-xl"] {
+  border-radius: 0.75rem !important;
+}
+
+.admin-account-shell main .admin-dashboard [class*="rounded-2xl"] {
+  border-radius: 1rem !important;
+}
+
+.admin-account-shell main .admin-dashboard [class*="rounded-full"] {
+  border-radius: 9999px !important;
+}
+
+.admin-account-shell .admin-dashboard .dashboard-elevated {
+  box-shadow: var(--shadow-elev) !important;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+
+.admin-account-shell .admin-dashboard .dashboard-elevated:hover {
+  box-shadow: var(--shadow-brand) !important;
+}
+
+.admin-account-shell .admin-dashboard .dashboard-soft {
+  box-shadow: var(--shadow-soft) !important;
+}
+
+.admin-account-shell main .admin-dashboard svg[class*="text-primary"] {
+  color: var(--primary) !important;
+}
+
 .link.link-animated {
   position: relative;
   text-decoration: none;

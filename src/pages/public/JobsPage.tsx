@@ -1241,12 +1241,13 @@ export function JobsPage() {
                       );
                     })}
                     {totalPages > 1 ? (
-                      <div className="mt-0 mb-0 rounded-2xl border border-border bg-card/80 px-4 py-2">
+                      <div className="mt-0 mb-0 px-4 py-2">
                         <PaginationNav
                           currentPage={safePage}
                           totalPages={totalPages}
                           onPageChange={setPage}
                           className="justify-center"
+                          appearance="minimal"
                         />
                       </div>
                     ) : null}

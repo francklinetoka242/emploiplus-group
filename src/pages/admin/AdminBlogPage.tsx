@@ -36,6 +36,7 @@ import {
 import type { Database } from "@/integrations/supabase/types";
 import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AdminSearchToolbar } from "./components/AdminSearchToolbar";
+import { getAdminBlogCounts } from "@/features/admin/api/adminBlogApi";
 
 type BlogPost = Database["public"]["Tables"]["blog_posts"]["Row"];
 
@@ -83,9 +84,17 @@ export function AdminBlogPage() {
   const filteredPosts = React.useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return posts.filter((post) => {
-      const matchesQuery = !query || [post.title, post.category, post.author, post.excerpt, post.slug].filter(Boolean).join(" ").toLowerCase().includes(query);
+      const matchesQuery =
+        !query ||
+        [post.title, post.category, post.author, post.excerpt, post.slug]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase()
+          .includes(query);
       const matchesStatus = statusFilter === "all" || post.status === statusFilter;
-      const matchesFeatured = featuredFilter === "all" || (featuredFilter === "featured" ? post.is_featured : !post.is_featured);
+      const matchesFeatured =
+        featuredFilter === "all" ||
+        (featuredFilter === "featured" ? post.is_featured : !post.is_featured);
       return matchesQuery && matchesStatus && matchesFeatured;
     });
   }, [posts, searchQuery, statusFilter, featuredFilter]);
@@ -146,33 +155,35 @@ export function AdminBlogPage() {
   const loadPosts = React.useCallback(
     async (nextPage = page) => {
       setLoading(true);
+      setMessage(null);
       const offset = (nextPage - 1) * PAGE_SIZE;
 
-      const [{ data, error }, { count, error: countError }] = await Promise.all([
-        supabase
-          .from("blog_posts")
-          .select("*")
-          .order("is_featured", { ascending: false })
-          .order("sort_order", { ascending: true })
-          .order("publish_at", { ascending: false })
-          .range(offset, offset + PAGE_SIZE - 1),
-        supabase.from("blog_posts").select("id", { count: "exact", head: true }),
-      ]);
+      try {
+        const [{ data, error }, counts] = await Promise.all([
+          supabase
+            .from("blog_posts")
+            .select("*")
+            .order("is_featured", { ascending: false })
+            .order("sort_order", { ascending: true })
+            .order("publish_at", { ascending: false })
+            .range(offset, offset + PAGE_SIZE - 1),
+          getAdminBlogCounts(),
+        ]);
 
-      setLoading(false);
+        if (error) {
+          throw error;
+        }
 
-      if (error) {
-        setMessage({ type: "error", text: error.message });
-        return;
+        setPosts(data ?? []);
+        setTotalPosts(counts.total);
+      } catch (error) {
+        setMessage({
+          type: "error",
+          text: error instanceof Error ? error.message : "Erreur lors du chargement des articles.",
+        });
+      } finally {
+        setLoading(false);
       }
-
-      if (countError) {
-        setMessage({ type: "error", text: countError.message });
-        return;
-      }
-
-      setPosts(data ?? []);
-      setTotalPosts(count ?? 0);
     },
     [page],
   );
@@ -381,9 +392,7 @@ export function AdminBlogPage() {
               <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-900 md:text-2xl">
                 {t("admin.blog.pageTitle")}
               </h1>
-              <p className="mt-0.5 text-xs text-slate-500">
-                {t("admin.blog.pageDescription")}
-              </p>
+              <p className="mt-0.5 text-xs text-slate-500">{t("admin.blog.pageDescription")}</p>
             </div>
 
             <div className="flex items-center gap-2">
@@ -412,27 +421,38 @@ export function AdminBlogPage() {
             </div>
           </div>
         </div>
-          <AdminSearchToolbar
-            value={searchQuery}
-            onChange={(value) => { setSearchQuery(value); setPage(1); }}
-            placeholder="Rechercher un article, une catégorie ou un auteur"
-            filters={
-              <>
-                <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm">
-                  <option value="all">Tous les statuts</option>
-                  <option value="published">Publié</option>
-                  <option value="draft">Brouillon</option>
-                  <option value="archived">Archivé</option>
-                </select>
-                <select value={featuredFilter} onChange={(event) => setFeaturedFilter(event.target.value)} className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm">
-                  <option value="all">Tous les articles</option>
-                  <option value="featured">À la une</option>
-                  <option value="regular">Standard</option>
-                </select>
-              </>
-            }
-            filtersActive={statusFilter !== "all" || featuredFilter !== "all"}
-          />
+        <AdminSearchToolbar
+          value={searchQuery}
+          onChange={(value) => {
+            setSearchQuery(value);
+            setPage(1);
+          }}
+          placeholder="Rechercher un article, une catégorie ou un auteur"
+          filters={
+            <>
+              <select
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value)}
+                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              >
+                <option value="all">Tous les statuts</option>
+                <option value="published">Publié</option>
+                <option value="draft">Brouillon</option>
+                <option value="archived">Archivé</option>
+              </select>
+              <select
+                value={featuredFilter}
+                onChange={(event) => setFeaturedFilter(event.target.value)}
+                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              >
+                <option value="all">Tous les articles</option>
+                <option value="featured">À la une</option>
+                <option value="regular">Standard</option>
+              </select>
+            </>
+          }
+          filtersActive={statusFilter !== "all" || featuredFilter !== "all"}
+        />
 
         {message ? (
           <div
@@ -774,7 +794,11 @@ export function AdminBlogPage() {
                           <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-500">
                             <span className="truncate">{post.category || "—"}</span>
                             <span>•</span>
-                            <span>{post.publish_at ? new Date(post.publish_at).toLocaleDateString("fr-FR") : new Date(post.created_at).toLocaleDateString("fr-FR")}</span>
+                            <span>
+                              {post.publish_at
+                                ? new Date(post.publish_at).toLocaleDateString("fr-FR")
+                                : new Date(post.created_at).toLocaleDateString("fr-FR")}
+                            </span>
                           </div>
                           <div className="mt-1 text-xs text-slate-500">
                             {post.author || "Équipe"}
@@ -808,8 +832,12 @@ export function AdminBlogPage() {
                           }
                           disabled={actionLoadingId === post.id}
                           className="h-9 w-9 rounded-full"
-                          aria-label={post.status === "published" ? "Masquer l'article" : "Publier l'article"}
-                          title={post.status === "published" ? "Masquer l'article" : "Publier l'article"}
+                          aria-label={
+                            post.status === "published" ? "Masquer l'article" : "Publier l'article"
+                          }
+                          title={
+                            post.status === "published" ? "Masquer l'article" : "Publier l'article"
+                          }
                         >
                           {post.status === "published" ? (
                             <EyeOff className="h-4 w-4" />

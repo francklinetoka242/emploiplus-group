@@ -9,6 +9,8 @@ import { CandidateSidebarProvider } from "@/contexts/CandidateSidebarContext";
 import { CandidateLoadingIndicator } from "@/components/candidate/CandidateLoadingIndicator";
 import { CandidateAccountPageSkeleton } from "@/components/candidate/CandidateAccountPageSkeleton";
 import { PublicLayout } from "@/components/site/PublicLayout";
+import { AdminPageSkeleton, AdminShellSkeleton } from "@/components/admin/AdminLoading";
+import type { AdminPageSkeletonType } from "@/components/admin/AdminLoading";
 import { useAuthContext } from "@/features/authentication/hooks/useAuthContext";
 import { ProtectedRoute } from "@/features/authentication/guards";
 import { isMobileApp } from "@/lib/isMobileApp";
@@ -282,6 +284,10 @@ function withSuspense(element: React.ReactNode, fallback: React.ReactNode) {
   return <Suspense fallback={fallback}>{element}</Suspense>;
 }
 
+function withAdminPageSuspense(element: React.ReactNode, page: AdminPageSkeletonType) {
+  return withSuspense(element, <AdminPageSkeleton page={page} />);
+}
+
 function SharedPublicRouteShell() {
   const { authLoading, isAuthenticated, roles, rolesResolved } = useAuthContext();
   const content = <Outlet />;
@@ -487,24 +493,15 @@ function AppContent() {
       />
       <Route
         path="/candidate/forgot-password"
-        element={withSuspense(
-          <CandidateForgotPasswordPage />,
-          <CandidateAuthFormSkeleton />,
-        )}
+        element={withSuspense(<CandidateForgotPasswordPage />, <CandidateAuthFormSkeleton />)}
       />
       <Route
         path="/candidate/reset-password"
-        element={withSuspense(
-          <CandidateResetPasswordPage />,
-          <CandidateAuthFormSkeleton />,
-        )}
+        element={withSuspense(<CandidateResetPasswordPage />, <CandidateAuthFormSkeleton />)}
       />
       <Route
         path="/candidate/confirm"
-        element={withSuspense(
-          <CandidateConfirmPage />,
-          <CandidateAuthFormSkeleton />,
-        )}
+        element={withSuspense(<CandidateConfirmPage />, <CandidateAuthFormSkeleton />)}
       />
       <Route
         path="/candidate/onboarding"
@@ -702,191 +699,211 @@ function AppContent() {
 
       <Route
         path="/admin"
-        element={
-          <ProtectedRoute fallbackPath="/auth" allowedRoles={["super_admin", "admin", "editor"]}>
+        element={withSuspense(
+          <ProtectedRoute
+            fallbackPath="/auth"
+            allowedRoles={["super_admin", "admin", "editor"]}
+            loadingSkeleton={<AdminShellSkeleton />}
+          >
             <AdminPage />
-          </ProtectedRoute>
-        }
+          </ProtectedRoute>,
+          <AdminShellSkeleton />,
+        )}
       >
         <Route
           index
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin"]}
               requiredPermissions={["dashboard.admin"]}
             >
               <AdminHomePage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "dashboard",
+          )}
         />
         <Route
           path="jobs"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin"]}
               requiredPermissions={["jobs.read"]}
             >
               <AdminJobsPage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "jobs",
+          )}
         />
         <Route
           path="jobs/new"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin"]}
               requiredPermissions={["jobs.create"]}
             >
               <AdminJobCreatePage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "job-form",
+          )}
         />
         <Route
           path="blog"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin", "editor"]}
               requiredPermissions={["blog.read"]}
             >
               <AdminBlogPage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "blog",
+          )}
         />
         <Route
           path="blog/new"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin", "editor"]}
               requiredPermissions={["blog.write"]}
             >
               <AdminBlogCreatePage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "blog-form",
+          )}
         />
         <Route
           path="candidates"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin"]}
               requiredPermissions={["candidate.read"]}
             >
               <AdminCandidatesPage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "candidates",
+          )}
         />
         <Route
           path="guides"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin"]}
               requiredPermissions={["dashboard.admin"]}
             >
               <AdminLocalGuidesPage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "guides",
+          )}
         />
         <Route
           path="notifications"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin"]}
               requiredPermissions={["notifications.manage"]}
             >
               <AdminNotificationsPage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "notifications",
+          )}
         />
         <Route
           path="analytics-offres"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin"]}
               requiredPermissions={["dashboard.admin"]}
             >
               <AdminAnalyticsOffresPage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "analytics",
+          )}
         />
         <Route
           path="seo"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin"]}
               requiredPermissions={["seo.manage"]}
             >
               <AdminSEOPage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "seo",
+          )}
         />
         <Route
           path="privacy"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin"]}
               requiredPermissions={["dashboard.admin"]}
             >
               <AdminPrivacyPolicyPage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "documents",
+          )}
         />
         <Route
           path="legal"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin"]}
               requiredPermissions={["dashboard.admin"]}
             >
               <AdminLegalDocumentsPage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "documents",
+          )}
         />
         <Route
           path="cgu"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin"]}
               requiredPermissions={["dashboard.admin"]}
             >
               <AdminCguPage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "documents",
+          )}
         />
         <Route
           path="team"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin"]}
               requiredPermissions={["team.manage"]}
             >
               <AdminTeamPage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "team",
+          )}
         />
         <Route
           path="faq"
-          element={
+          element={withAdminPageSuspense(
             <ProtectedRoute
               fallbackPath="/auth"
               allowedRoles={["super_admin", "admin"]}
               requiredPermissions={["dashboard.admin"]}
             >
               <AdminFAQPage />
-            </ProtectedRoute>
-          }
+            </ProtectedRoute>,
+            "faq",
+          )}
         />
       </Route>
       <Route path="*" element={<NotFoundPage />} />

@@ -1,6 +1,7 @@
 import "dotenv/config";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
+import { LEGACY_GROQ_MODEL_ALIAS, resolveGroqModel } from "./lib/groqModel.js";
 import { buildGroqAnalysisPrompt } from "../src/services/groqAnalysisPrompt.js";
 import { parseYears } from "../src/services/matchScoreUtils.js";
 
@@ -156,6 +157,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       job.id,
       parseYears(cvText),
     );
+    const configuredModel = process.env.GROQ_MODEL?.trim();
+    const model = resolveGroqModel(configuredModel);
+    if (configuredModel === LEGACY_GROQ_MODEL_ALIAS) {
+      console.warn("[groq-analysis] Unsupported GROQ_MODEL alias; using default model", { model });
+    }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30_000);
     let groqResponse: Response;
@@ -165,7 +171,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
         signal: controller.signal,
         body: JSON.stringify({
-          model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
+          model,
           temperature: 0.2,
           messages: [{ role: "user", content: prompt }],
           response_format: { type: "json_object" },
@@ -179,10 +185,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res
         .status(429)
         .json({ error: "L'analyseur est très sollicité. Réessayez dans quelques secondes." });
-    if (!groqResponse.ok)
+    if (!groqResponse.ok) {
+      const providerError = await groqResponse.text();
+      console.error("[groq-analysis] Groq request rejected", {
+        status: groqResponse.status,
+        model,
+        providerError: providerError.slice(0, 500),
+      });
       return res
         .status(groqResponse.status >= 500 ? 503 : 502)
         .json({ error: "Le service d'analyse est momentanément indisponible." });
+    }
     const groqBody = (await groqResponse.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
     };

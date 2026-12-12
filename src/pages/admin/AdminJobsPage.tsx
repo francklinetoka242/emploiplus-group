@@ -4,9 +4,13 @@ import {
   CaretRightIcon as ChevronRight,
   EyeIcon as Eye,
   EyeSlashIcon as EyeOff,
+  CheckCircleIcon as CheckCircle,
   ArrowSquareOutIcon as ExternalLink,
   PencilLineIcon as PencilLine,
   PlusIcon as Plus,
+  CaretDownIcon as ChevronDown,
+  CaretUpIcon as ChevronUp,
+  XIcon as X,
   ArrowClockwiseIcon as RefreshCw,
   TrashIcon as Trash2,
   CloudArrowUpIcon as UploadCloud,
@@ -105,6 +109,7 @@ export function AdminJobsPage() {
   const [jobs, setJobs] = React.useState<JobOffer[]>([]);
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [showForm, setShowForm] = React.useState(false);
+  const [offersListOpen, setOffersListOpen] = React.useState(true);
   const [loading, setLoading] = React.useState(true);
   const [submitting, setSubmitting] = React.useState(false);
   const [uploadingImage, setUploadingImage] = React.useState(false);
@@ -459,22 +464,58 @@ export function AdminJobsPage() {
       />
       <div className="space-y-4">
         <div className="rounded-[1.5rem] border border-border bg-card p-4 shadow-soft sm:p-5">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div className="min-w-0">
-              <h1 className="text-xl font-semibold text-foreground sm:text-2xl">{t("admin.jobs.title")}</h1>
-              <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{t("admin.jobs.description")}</p>
-            </div>
-            <div className="flex items-center justify-end gap-2">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            {!editingId ? (
+              <div className="min-w-0">
+                <p className="text-sm text-muted-foreground">
+                  Ajouter depuis le formulaire ou depuis une image
+                </p>
+              </div>
+            ) : null}
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:ml-auto">
+              {!editingId ? (
+                <Button
+                  type="button"
+                  onClick={() => importOfferInputRef.current?.click()}
+                  disabled={importingOffer || submitting}
+                  className="inline-flex items-center gap-2 whitespace-nowrap"
+                >
+                  <MagicWand size={18} weight="duotone" />
+                  {importingOffer
+                    ? t("admin.jobs.create.import.loading")
+                    : t("admin.jobs.create.import.button")}
+                </Button>
+              ) : null}
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
                 onClick={toggleForm}
                 className="h-9 w-9 rounded-full"
-                aria-label={editingId ? "Annuler l'édition" : "Nouvelle offre"}
-                title={editingId ? "Annuler l'édition" : "Nouvelle offre"}
+                aria-label={
+                  editingId
+                    ? "Annuler l'édition"
+                    : showForm
+                      ? "Replier le formulaire"
+                      : "Nouvelle offre"
+                }
+                title={
+                  editingId
+                    ? "Annuler l'édition"
+                    : showForm
+                      ? "Replier le formulaire"
+                      : "Nouvelle offre"
+                }
+                aria-expanded={showForm}
+                aria-controls="job-offer-form"
               >
-                <Plus className="size-4" />
+                {editingId ? (
+                  <X className="size-4" />
+                ) : showForm ? (
+                  <ChevronUp className="size-4" />
+                ) : (
+                  <Plus className="size-4" />
+                )}
               </Button>
               <Button
                 type="button"
@@ -489,6 +530,29 @@ export function AdminJobsPage() {
               </Button>
             </div>
           </div>
+          <input
+            ref={importOfferInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="hidden"
+            aria-label={t("admin.jobs.create.import.button")}
+            onChange={handleImportOfferPhoto}
+          />
+          {importOfferError ? (
+            <p className="mt-3 text-sm text-destructive" role="alert">
+              {importOfferError}
+            </p>
+          ) : null}
+          {importOfferWarnings.length > 0 ? (
+            <div className="mt-3 space-y-1 text-sm text-amber-700">
+              <p>{t("admin.jobs.create.import.verify")}</p>
+              <ul className="list-disc space-y-1 pl-5">
+                {importOfferWarnings.map((warning, index) => (
+                  <li key={`${warning}-${index}`}>{warning}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
 
         {message ? (
@@ -500,48 +564,7 @@ export function AdminJobsPage() {
         ) : null}
 
         {showForm ? (
-          <form onSubmit={handleSubmit} className="grid gap-6">
-            {!editingId ? (
-              <div className="space-y-3 rounded-[1.5rem] border border-dashed border-border bg-background p-5 shadow-soft">
-                <input
-                  ref={importOfferInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
-                  className="hidden"
-                  aria-label={t("admin.jobs.create.import.button")}
-                  onChange={handleImportOfferPhoto}
-                />
-                <p className="text-sm text-muted-foreground">
-                  {t("admin.jobs.create.import.description")}
-                </p>
-                <Button
-                  type="button"
-                  onClick={() => importOfferInputRef.current?.click()}
-                  disabled={importingOffer || submitting}
-                  className="inline-flex items-center gap-2"
-                >
-                  <MagicWand size={18} weight="duotone" />
-                  {importingOffer
-                    ? t("admin.jobs.create.import.loading")
-                    : t("admin.jobs.create.import.button")}
-                </Button>
-                {importOfferError ? (
-                  <p className="text-sm text-destructive" role="alert">
-                    {importOfferError}
-                  </p>
-                ) : null}
-                {importOfferWarnings.length > 0 ? (
-                  <div className="space-y-1 text-sm text-amber-700">
-                    <p>{t("admin.jobs.create.import.verify")}</p>
-                    <ul className="list-disc space-y-1 pl-5">
-                      {importOfferWarnings.map((warning, index) => (
-                        <li key={`${warning}-${index}`}>{warning}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
+          <form id="job-offer-form" onSubmit={handleSubmit} className="grid gap-6">
             <div className="rounded-[2rem] border border-border bg-background p-8 shadow-soft">
               <div className="mb-6 flex items-center justify-between">
                 <div>
@@ -853,10 +876,29 @@ export function AdminJobsPage() {
                 Publiez, masquez, modifiez ou supprimez une offre en quelques clics.
               </p>
             </div>
-            <div className="shrink-0 text-xs text-muted-foreground">
-              {totalJobs} élément(s)
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="text-xs text-muted-foreground">{totalJobs} élément(s)</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setOffersListOpen((open) => !open)}
+                className="size-9"
+                aria-label={offersListOpen ? "Replier la liste des offres" : "Déplier la liste des offres"}
+                aria-expanded={offersListOpen}
+                aria-controls="admin-offers-list-content"
+                title={offersListOpen ? "Replier la liste des offres" : "Déplier la liste des offres"}
+              >
+                {offersListOpen ? (
+                  <ChevronUp className="size-4" />
+                ) : (
+                  <ChevronDown className="size-4" />
+                )}
+              </Button>
             </div>
           </div>
+          {offersListOpen ? (
+          <div id="admin-offers-list-content">
           <AdminSearchToolbar
             value={searchQuery}
             onChange={(value) => { setSearchQuery(value); setPage(1); }}
@@ -906,9 +948,6 @@ export function AdminJobsPage() {
                         <div className="min-w-0 flex-1">
                           <div className="flex min-w-0 flex-wrap items-center gap-2">
                             <p className="truncate text-base font-semibold text-foreground">{job.title}</p>
-                            <Badge variant={meta.badge} className="shrink-0">
-                              {meta.label}
-                            </Badge>
                           </div>
                           <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground">
                             <span className="truncate">{job.company}</span>
@@ -926,6 +965,15 @@ export function AdminJobsPage() {
                         </div>
 
                         <div className="flex shrink-0 items-center justify-end gap-2">
+                          <span
+                            className={`inline-flex size-9 items-center justify-center ${
+                              job.status === "published" ? "text-primary" : "text-slate-400"
+                            }`}
+                            aria-label={meta.label}
+                            title={meta.label}
+                          >
+                            <CheckCircle className="size-5" aria-hidden="true" />
+                          </span>
                           <Button
                             type="button"
                             size="icon"
@@ -991,6 +1039,8 @@ export function AdminJobsPage() {
               />
             </>
           )}
+          </div>
+          ) : null}
         </div>
       </div>
     </>

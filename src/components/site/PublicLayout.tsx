@@ -35,7 +35,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
         {children ?? <Outlet />}
       </main>
       {!hideShell && !isCandidateSession && (
-        <div>
+        <div className={cn(isJobDetailPage && "lg:hidden")}>
           <SiteFooter />
         </div>
       )}

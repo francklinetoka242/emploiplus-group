@@ -28,27 +28,26 @@ export function AuthPage() {
   // that remount pages and break login flows (PKCE/state races).
 
   React.useEffect(() => {
-    const state = location.state as
-      | {
-          authError?: string;
-          authReason?: string;
-          authCurrentRoles?: string;
-          authCurrentPermissions?: string;
-        }
-      | null;
+    const state = location.state as {
+      authError?: string;
+      authReason?: string;
+      authCurrentRoles?: string;
+      authCurrentPermissions?: string;
+    } | null;
 
     if (state?.authError === "unauthorized") {
       setError(
         `${
-          t("auth.error.unauthorized") ?? "Accès refusé : vous n'avez pas les permissions nécessaires pour accéder à cette page."
+          t("auth.error.unauthorized") ??
+          "Accès refusé : vous n'avez pas les permissions nécessaires pour accéder à cette page."
         } ${state.authReason ?? ""}`.trim(),
       );
       setAuthDetail(
         state.authCurrentRoles
           ? `Rôles détectés : ${state.authCurrentRoles}`
           : state.authCurrentPermissions
-          ? `Permissions détectées : ${state.authCurrentPermissions}`
-          : null,
+            ? `Permissions détectées : ${state.authCurrentPermissions}`
+            : null,
       );
     }
   }, [location.state, t]);
@@ -92,7 +91,12 @@ export function AuthPage() {
 
       const timeoutPromise = new Promise<never>((_, reject) => {
         window.setTimeout(() => {
-          reject(new Error(t("auth.error.timeout") ?? "La connexion met trop de temps à répondre. Veuillez réessayer."));
+          reject(
+            new Error(
+              t("auth.error.timeout") ??
+                "La connexion met trop de temps à répondre. Veuillez réessayer.",
+            ),
+          );
         }, 15000);
       });
 
@@ -131,7 +135,10 @@ export function AuthPage() {
       await waitForSession(5000);
       navigate("/admin", { replace: true });
     } catch (err) {
-      const message = err instanceof Error ? err.message : (t("auth.error.unableToSignIn") ?? "Impossible de se connecter.");
+      const message =
+        err instanceof Error
+          ? err.message
+          : (t("auth.error.unableToSignIn") ?? "Impossible de se connecter.");
       setError(message);
     } finally {
       setLoading(false);
@@ -147,20 +154,22 @@ export function AuthPage() {
         canonical={`${BASE_URL}/auth`}
         robots="noindex,nofollow"
       />
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center py-20 px-4">
-        <div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-10 shadow-xl">
-          <div className="text-center mb-8">
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-slate-100 border border-slate-200">
-              <img src={favicon} alt="EmploiPlus" className="h-10 w-10 object-contain" />
+      <div className="flex min-h-dvh items-center justify-center bg-slate-50 px-4 py-5">
+        <div className="mx-auto w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-4 shadow-xl sm:p-6">
+          <div className="mb-4 text-center sm:mb-5">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100">
+              <img src={favicon} alt="EmploiPlus" className="h-7 w-7 object-contain" />
             </div>
-            <h1 className="font-display text-2xl font-bold text-slate-900 md:text-3xl">{t("auth.heading")}</h1>
-            <p className="mt-4 text-slate-600">{t("auth.subtitle")}</p>
+            <h1 className="font-display text-2xl font-bold leading-tight text-slate-900">
+              {t("auth.heading")}
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-slate-600">{t("auth.subtitle")}</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label
-                className="block text-sm font-semibold text-foreground mb-2"
+                className="mb-1.5 block text-sm font-semibold text-foreground"
                 htmlFor="auth-email"
               >
                 {t("common.email")}
@@ -172,14 +181,14 @@ export function AuthPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 required
-                className="w-full rounded-xl border border-border bg-input px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                 placeholder={t("auth.placeholder.email")}
               />
             </div>
 
             <div>
               <label
-                className="block text-sm font-semibold text-foreground mb-2"
+                className="mb-1.5 block text-sm font-semibold text-foreground"
                 htmlFor="auth-password"
               >
                 {t("common.password")}
@@ -191,7 +200,7 @@ export function AuthPage() {
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 required
-                className="w-full rounded-xl border border-border bg-input px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                 placeholder={t("auth.placeholder.password")}
               />
             </div>
@@ -216,7 +225,7 @@ export function AuthPage() {
 
             <Button
               type="submit"
-              size="lg"
+              size="default"
               className="w-full bg-brand text-brand-foreground hover:bg-brand/90"
               disabled={loading}
             >

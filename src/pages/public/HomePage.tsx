@@ -104,7 +104,7 @@ export function HomePage() {
 
   const stats = [
     {
-      value: "2000+",
+      value: "3000+",
       label: "home.stats.jobs",
       icon: <BarChart3 className="h-8 w-8 md:h-10 md:w-10 text-primary" weight="duotone" />,
     },
@@ -114,7 +114,7 @@ export function HomePage() {
       icon: <Handshake className="h-8 w-8 md:h-10 md:w-10 text-primary" weight="duotone" />,
     },
     {
-      value: "2500+",
+      value: "7000+",
       label: "home.stats.readers",
       icon: <BookOpen className="h-8 w-8 md:h-10 md:w-10 text-primary" weight="duotone" />,
     },

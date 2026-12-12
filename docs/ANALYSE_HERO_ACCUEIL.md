@@ -49,7 +49,7 @@
 - Services entreprise : `/services/recrutement` → `RecrutementChasseurDeTetePage`; `/services/externalisation` → `SolutionsEntreprisePage`; `/services/mise-disposition-rh` → `MiseADispositionPage`. Demandes/devis via `/contact` et liens avec `subject`; `ContactPage` porte le formulaire.
 
 ## 6. Données de crédibilité disponibles
-- Accueil : « 2000+ Offres diffusées », « 1 Entreprises partenaires », « 2500+ Lecteurs / mois » sont des valeurs statiques de `HomePage.tsx`; provenance/actualisation réelle : Non trouvé. Pas de requête ni cache pour ces chiffres.
+- Accueil : « 3000+ Offres diffusées », « 1 Entreprises partenaires », « 7000+ Lecteurs / mois » sont des valeurs statiques de `HomePage.tsx`; provenance/actualisation réelle : Non trouvé. Pas de requête ni cache pour ces chiffres.
 - `homeJobs` déclenche pourtant `getPublishedOffers(2)` : sélection limitée et triée par `publish_at`, sans filtre d’expiration; résultat non affiché. `isPublishedAndEligibleOffer` existe mais n’est pas appelé par cette requête.
 - Comptage existant `jobService.getOffersCount()` : `count: "exact", head: true` (coût simple côté réponse, scan/index DB dépendant); non utilisé sur l’accueil et sans filtre explicite de statut/date. Sous RLS, `anon` ne voit que les offres `published`.
 - Politiques `supabase/migrations/20260620162250_c064733e-cfeb-4fea-9cda-f3224f6cc61a.sql:92,126` : lecture publique des offres et articles publiés; articles filtrés aussi dans `usePublishedBlogPosts(3)`. Requêtes sans cache applicatif identifié; hook articles ne traite pas explicitement l’erreur Supabase.

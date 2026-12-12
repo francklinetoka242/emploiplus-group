@@ -34,7 +34,8 @@ export function PaginationNav({
       <button
         type="button"
         className={cn(
-          "rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground transition disabled:pointer-events-none disabled:opacity-50",
+          "rounded-lg px-3 py-2 text-sm font-medium text-foreground transition disabled:pointer-events-none disabled:opacity-50",
+          appearance === "minimal" ? "border-0" : "border border-border",
           buttonBackground,
         )}
         onClick={() => onPageChange(Math.max(1, currentPage - 1))}
@@ -50,7 +51,8 @@ export function PaginationNav({
               key={page}
               type="button"
               className={cn(
-                "h-9 w-9 rounded-lg border border-border text-sm font-medium text-foreground transition aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground disabled:pointer-events-none disabled:opacity-50",
+                "h-9 w-9 rounded-lg text-sm font-medium text-foreground transition aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground disabled:pointer-events-none disabled:opacity-50",
+                appearance === "minimal" ? "border-0" : "border border-border",
                 buttonBackground,
               )}
               aria-current={page === currentPage ? "page" : undefined}
@@ -65,7 +67,8 @@ export function PaginationNav({
       <button
         type="button"
         className={cn(
-          "rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground transition disabled:pointer-events-none disabled:opacity-50",
+          "rounded-lg px-3 py-2 text-sm font-medium text-foreground transition disabled:pointer-events-none disabled:opacity-50",
+          appearance === "minimal" ? "border-0" : "border border-border",
           buttonBackground,
         )}
         onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}

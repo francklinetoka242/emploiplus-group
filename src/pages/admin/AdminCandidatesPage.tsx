@@ -1,5 +1,14 @@
 import React from "react";
-import { EyeIcon as Eye, ProhibitIcon as Ban, CheckCircleIcon as CheckCircle2, TrashIcon as Trash2, CaretDownIcon as ChevronDown, CaretUpIcon as ChevronUp, CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight } from "@phosphor-icons/react";
+import {
+  EyeIcon as Eye,
+  ProhibitIcon as Ban,
+  CheckCircleIcon as CheckCircle2,
+  TrashIcon as Trash2,
+  CaretDownIcon as ChevronDown,
+  CaretUpIcon as ChevronUp,
+  CaretLeftIcon as ChevronLeft,
+  CaretRightIcon as ChevronRight,
+} from "@phosphor-icons/react";
 
 import { useI18n } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +26,10 @@ import {
 import type { Database } from "@/integrations/supabase/types";
 import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AdminSearchToolbar } from "./components/AdminSearchToolbar";
+import {
+  getAdminCandidateCounts,
+  type AdminCandidateCounts,
+} from "@/features/admin/api/adminCandidatesApi";
 
 type CandidateRow = Database["public"]["Tables"]["candidates"]["Row"];
 type CandidateStatus = CandidateRow["status"];
@@ -53,7 +66,15 @@ export function AdminCandidatesPage() {
   const [expandedCandidateId, setExpandedCandidateId] = React.useState<string | null>(null);
   const [page, setPage] = React.useState(1);
   const [totalCandidates, setTotalCandidates] = React.useState(0);
-  const [emailConfirmedByUserId, setEmailConfirmedByUserId] = React.useState<Record<string, boolean>>({});
+  const [candidateStats, setCandidateStats] = React.useState<AdminCandidateCounts>({
+    total: 0,
+    active: 0,
+    inactive: 0,
+    archived: 0,
+  });
+  const [emailConfirmedByUserId, setEmailConfirmedByUserId] = React.useState<
+    Record<string, boolean>
+  >({});
   const [searchQuery, setSearchQuery] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState("all");
   const [registrationSort, setRegistrationSort] = React.useState<"desc" | "asc">("desc");
@@ -70,16 +91,17 @@ export function AdminCandidatesPage() {
 
       const offset = (nextPage - 1) * PAGE_SIZE;
 
-      const [{ data, error }, { count, error: countError }] = await Promise.all([
+      const [{ data, error }, countsResult] = await Promise.all([
         supabase
           .from("candidates")
           .select(
             "id, user_id, first_name, last_name, email, phone, avatar_url, headline, location_city, location_country, date_of_birth, status, created_at, updated_at",
-            { count: "exact" },
           )
           .order("created_at", { ascending: registrationSort === "asc" })
           .range(offset, offset + PAGE_SIZE - 1),
-        supabase.from("candidates").select("id", { count: "exact", head: true }),
+        getAdminCandidateCounts()
+          .then((counts) => ({ counts, error: null }))
+          .catch((cause: unknown) => ({ counts: null, error: cause })),
       ]);
 
       setLoading(false);
@@ -89,13 +111,20 @@ export function AdminCandidatesPage() {
         return;
       }
 
-      if (countError) {
-        setMessage({ type: "error", text: countError.message });
+      if (countsResult.error || !countsResult.counts) {
+        setMessage({
+          type: "error",
+          text:
+            countsResult.error instanceof Error
+              ? countsResult.error.message
+              : "Les statistiques des candidats sont indisponibles.",
+        });
         return;
       }
 
       setCandidates((data ?? []) as CandidateRow[]);
-      setTotalCandidates(count ?? 0);
+      setTotalCandidates(countsResult.counts.total);
+      setCandidateStats(countsResult.counts);
 
       const { data: sessionData } = await supabase.auth.getSession();
       const accessToken = sessionData.session?.access_token;
@@ -134,19 +163,24 @@ export function AdminCandidatesPage() {
     void loadCandidates(page);
   }, [loadCandidates, page]);
 
-  const candidateStats = React.useMemo(
-    () => ({
-      active: candidates.filter((candidate) => candidate.status === "active").length,
-      inactive: candidates.filter((candidate) => candidate.status === "inactive").length,
-      archived: candidates.filter((candidate) => candidate.status === "archived").length,
-    }),
-    [candidates],
-  );
   const filteredCandidates = React.useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return candidates.filter((candidate) => {
-      const matchesQuery = !query || [candidate.first_name, candidate.last_name, candidate.email, candidate.phone, candidate.headline, candidate.location_city, candidate.location_country]
-        .filter(Boolean).join(" ").toLowerCase().includes(query);
+      const matchesQuery =
+        !query ||
+        [
+          candidate.first_name,
+          candidate.last_name,
+          candidate.email,
+          candidate.phone,
+          candidate.headline,
+          candidate.location_city,
+          candidate.location_country,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase()
+          .includes(query);
       return matchesQuery && (statusFilter === "all" || candidate.status === statusFilter);
     });
   }, [candidates, searchQuery, statusFilter]);
@@ -254,17 +288,28 @@ export function AdminCandidatesPage() {
           </div>
           <AdminSearchToolbar
             value={searchQuery}
-            onChange={(value) => { setSearchQuery(value); setPage(1); }}
+            onChange={(value) => {
+              setSearchQuery(value);
+              setPage(1);
+            }}
             placeholder="Rechercher un candidat, un email ou une ville"
             filters={
               <>
-                <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-9 rounded-lg border border-border bg-background px-3 text-sm">
+                <select
+                  value={statusFilter}
+                  onChange={(event) => setStatusFilter(event.target.value)}
+                  className="h-9 rounded-lg border border-border bg-background px-3 text-sm"
+                >
                   <option value="all">Tous les statuts</option>
                   <option value="active">Actifs</option>
                   <option value="inactive">Inactifs</option>
                   <option value="archived">Archivés</option>
                 </select>
-                <select value={registrationSort} onChange={(event) => setRegistrationSort(event.target.value as "desc" | "asc")} className="h-9 rounded-lg border border-border bg-background px-3 text-sm">
+                <select
+                  value={registrationSort}
+                  onChange={(event) => setRegistrationSort(event.target.value as "desc" | "asc")}
+                  className="h-9 rounded-lg border border-border bg-background px-3 text-sm"
+                >
                   <option value="desc">Date : ordre décroissant</option>
                   <option value="asc">Date : ordre croissant</option>
                 </select>
@@ -285,8 +330,11 @@ export function AdminCandidatesPage() {
             <>
               <div className="space-y-3">
                 {filteredCandidates.map((candidate) => {
-                  const initials = `${candidate.first_name?.charAt(0) ?? "C"}${candidate.last_name?.charAt(0) ?? "A"}`.toUpperCase();
-                  const fullName = `${candidate.first_name ?? ""} ${candidate.last_name ?? ""}`.trim() || "Candidat";
+                  const initials =
+                    `${candidate.first_name?.charAt(0) ?? "C"}${candidate.last_name?.charAt(0) ?? "A"}`.toUpperCase();
+                  const fullName =
+                    `${candidate.first_name ?? ""} ${candidate.last_name ?? ""}`.trim() ||
+                    "Candidat";
                   const isExpanded = expandedCandidateId === candidate.id;
 
                   return (
@@ -302,18 +350,24 @@ export function AdminCandidatesPage() {
 
                           <div className="min-w-0 flex-1">
                             <div className="flex min-w-0 flex-wrap items-center gap-2">
-                              <p className="truncate text-base font-semibold text-slate-900">{fullName}</p>
+                              <p className="truncate text-base font-semibold text-slate-900">
+                                {fullName}
+                              </p>
                               <span
                                 className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wide ${emailConfirmedByUserId[candidate.user_id] ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}
                               >
-                                {emailConfirmedByUserId[candidate.user_id] ? "Email validé" : "Email à valider"}
+                                {emailConfirmedByUserId[candidate.user_id]
+                                  ? "Email validé"
+                                  : "Email à valider"}
                               </span>
                             </div>
 
                             <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-500">
                               <span className="truncate">{candidate.email}</span>
                               <span className="hidden sm:inline">•</span>
-                              <span className="truncate">{candidate.phone || "Téléphone non renseigné"}</span>
+                              <span className="truncate">
+                                {candidate.phone || "Téléphone non renseigné"}
+                              </span>
                             </div>
                           </div>
 
@@ -321,12 +375,22 @@ export function AdminCandidatesPage() {
                             <Button
                               variant="outline"
                               size="icon"
-                              onClick={() => setExpandedCandidateId(isExpanded ? null : candidate.id)}
+                              onClick={() =>
+                                setExpandedCandidateId(isExpanded ? null : candidate.id)
+                              }
                               className="h-9 w-9 rounded-full border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-100"
-                              aria-label={isExpanded ? "Réduire les détails" : "Afficher plus de détails"}
-                              title={isExpanded ? "Réduire les détails" : "Afficher plus de détails"}
+                              aria-label={
+                                isExpanded ? "Réduire les détails" : "Afficher plus de détails"
+                              }
+                              title={
+                                isExpanded ? "Réduire les détails" : "Afficher plus de détails"
+                              }
                             >
-                              {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                              {isExpanded ? (
+                                <ChevronUp className="h-4 w-4" />
+                              ) : (
+                                <ChevronDown className="h-4 w-4" />
+                              )}
                             </Button>
 
                             <Button
@@ -334,7 +398,9 @@ export function AdminCandidatesPage() {
                               size="icon"
                               onClick={() => setSelectedCandidate(candidate)}
                               className="h-9 w-9 rounded-full border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-100"
-                              aria-label={t("admin.candidates.actions.view") || "Voir les informations"}
+                              aria-label={
+                                t("admin.candidates.actions.view") || "Voir les informations"
+                              }
                               title={t("admin.candidates.actions.view") || "Voir les informations"}
                             >
                               <Eye className="h-4 w-4" />
@@ -385,13 +451,17 @@ export function AdminCandidatesPage() {
                                 <p className="font-medium text-slate-500">Ville / Pays</p>
                                 <p className="mt-1 truncate text-slate-800">
                                   {candidate.location_city || "-"}
-                                  {candidate.location_city && candidate.location_country ? ", " : ""}
+                                  {candidate.location_city && candidate.location_country
+                                    ? ", "
+                                    : ""}
                                   {candidate.location_country || ""}
                                 </p>
                               </div>
                               <div className="min-w-0 rounded-xl bg-white p-2.5">
                                 <p className="font-medium text-slate-500">Inscription</p>
-                                <p className="mt-1 text-slate-800">{formatDate(candidate.created_at)}</p>
+                                <p className="mt-1 text-slate-800">
+                                  {formatDate(candidate.created_at)}
+                                </p>
                               </div>
                               <div className="min-w-0 rounded-xl bg-white p-2.5">
                                 <p className="font-medium text-slate-500">Profil</p>
