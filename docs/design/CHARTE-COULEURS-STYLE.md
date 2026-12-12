@@ -238,7 +238,7 @@ Les tokens visuels principaux sont définis dans :
 - `COLOR-PALETTE.md` : inventaire des couleurs et des usages identifiés ;
 - `src/styles/eco-mode.css` : adaptations du mode économie de données ;
 - `src/components/ui/` : composants UI réutilisables ;
-- `AUDIT-DESIGN.md` : observations de cohérence sur certains écrans et composants.
+- [`AUDIT-DESIGN.md`](../audits/AUDIT-DESIGN.md) : observations de cohérence sur certains écrans et composants.
 
 Les nouveaux composants doivent réutiliser les tokens existants (`brand`, `primary`, `secondary`, `accent`, `background`, `card`, `muted`, `border`) avant d'introduire une nouvelle couleur en valeur directe.
 

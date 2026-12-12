@@ -2,13 +2,13 @@
 
 ### Technologie
 
-- **Projets techniques** : Emploi+ est une application web de recrutement destinée aux candidats et aux administrateurs. Elle couvre notamment la consultation d’offres, les candidatures, la gestion de profils, les notifications, la génération de CV et l’assistance conversationnelle.
+- **Projets techniques** : Emploiplus est une application web de recrutement destinée aux candidats et aux administrateurs. Elle couvre notamment la consultation d’offres, les candidatures, la gestion de profils, les notifications, la génération de CV et l’assistance conversationnelle.
 - **Architecture** : Le frontend repose sur React 19, TypeScript et Vite. Le code est organisé par domaines (`features`), composants réutilisables, pages, services, hooks et contextes. Le routage est assuré par React Router et les formulaires sont gérés avec React Hook Form et Zod.
 - **Infrastructure** : Le frontend statique et les endpoints backend sont hébergés sur Vercel. Supabase fournit la base PostgreSQL, l’authentification et les fonctions associées. Les communications avec le backend passent par des API HTTP et le client `@supabase/supabase-js`.
 - **Déploiements** : La commande `npm run build` compile l’application avec Vite puis lance le prérendu. Vercel utilise cette commande, publie le dossier `dist` et redirige les routes applicatives vers `index.html`. Les routes `/api` sont exposées comme fonctions serverless.
 - **Sécurité** : Les secrets et clés de service sont conservés dans des variables d’environnement. L’authentification est centralisée dans Supabase ; les droits doivent être vérifiés côté serveur et renforcés par les politiques RLS de la base. Les contenus Markdown sont traités avec des mécanismes de sanitation lorsqu’ils sont rendus dans l’interface.
 - **Comptes & accès** : Les parcours comprennent l’inscription, la confirmation d’adresse e-mail, la connexion et la réinitialisation du mot de passe. Les espaces candidats et administrateurs sont protégés par des contrôles de rôle et des permissions spécifiques, notamment pour les notifications et la gestion des offres.
-- **Documentation technique** : Les documents de référence comprennent `AUDIT-DESIGN.md`, les README des modules, les diagnostics d’authentification et les rapports du dossier `diagnostic-reports`. Les scripts `scripts/` servent aux vérifications, aux diagnostics, au prérendu et à la génération d’embeddings pour les offres.
+- **Documentation technique** : Les documents de référence sont centralisés dans [`docs/`](docs/README.md). Les README des modules restent à proximité du code concerné.
 
 ### Pilotage
 

@@ -26,7 +26,7 @@ PawaPay documente les callbacks comme des POST portant l'objet de transaction à
 - `server/billing/config.ts` — configuration des URL par catégorie.
 - `server/billing/signatures.ts` — vérification RFC 9421 à partir de l'URL de callback propre à la route, en permettant la route interne réécrite tout en conservant le chemin canonique signé.
 - `server/billing/pawapay.ts` — interrogation des ressources Checkout, Payout et Refund par l'API authentifiée.
-- `PAWAPAY_SANDBOX_SETUP.md` — variables, routes et prérequis.
+- [`PAWAPAY_SANDBOX_SETUP.md`](../integrations/pawapay/PAWAPAY_SANDBOX_SETUP.md) — variables, routes et prérequis.
 
 Les neuf URL PawaPay existantes restent utilisables. Les onze autres fichiers de fonctions du dossier `api/` sont inchangés; avec le nouveau dispatcher, le dépôt expose douze fichiers d'entrée API au total. Le déploiement réel et la disponibilité du domaine restent à vérifier.
 
